@@ -1,7 +1,7 @@
 "use client";
 import axios from 'axios';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
 // Create axios instance with base configuration
 const api = axios.create({
@@ -143,6 +143,13 @@ export const hospitalAPI = {
 
   deleteHospital: async (id: string) => {
     const response = await api.delete(`/hospitals/${id}`);
+    return response.data;
+  },
+};
+
+export const pharmacyAPI = {
+  getNearby: async (latitude: number, longitude: number) => {
+    const response = await api.get(`/pharmacies/nearby?latitude=${latitude}&longitude=${longitude}`);
     return response.data;
   },
 };

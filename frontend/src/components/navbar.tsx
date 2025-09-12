@@ -83,20 +83,20 @@ export default function Navbar() {
           ) : (
             <>
               <Link
-                href="/auth/signin"
+                href="/nearby-hospital"
                 className={`px-5 py-2 rounded-full font-medium text-black hover:bg-cyan-400 transition ${
-                  isActive("/auth/signin") ? "bg-cyan-400" : "bg-cyan-300"
+                  isActive("/nearby-hospital") ? "bg-cyan-400" : "bg-cyan-300"
                 }`}
               >
-                Sign In
+                Nearby Hospital
               </Link>
               <Link
-                href="/auth/signup"
+                href="/nearby-pharmacy"
                 className={`px-5 py-2 rounded-full font-medium text-black hover:bg-cyan-400 transition ${
-                  isActive("/auth/signup") ? "bg-cyan-400" : "bg-cyan-300"
+                  isActive("/nearby-pharmacy") ? "bg-cyan-400" : "bg-cyan-300"
                 }`}
               >
-                Sign Up
+                Nearby Pharmacy
               </Link>
             </>
           )}
@@ -159,18 +159,18 @@ export default function Navbar() {
             ) : (
               <>
                 <Link
-                  href="/auth/signin"
+                  href="/nearby-hospital"
                   className="bg-cyan-300 px-6 py-2 rounded-full font-medium text-black hover:bg-cyan-400 transition"
                   onClick={toggleMobileMenu}
                 >
-                  Sign In
+                  Nearby Hospital
                 </Link>
                 <Link
-                  href="/auth/signup"
+                  href="/nearby-pharmacy"
                   className="bg-cyan-300 px-6 py-2 rounded-full font-medium text-black hover:bg-cyan-400 transition"
                   onClick={toggleMobileMenu}
                 >
-                  Sign Up
+                  Nearby Pharmacy
                 </Link>
               </>
             )}

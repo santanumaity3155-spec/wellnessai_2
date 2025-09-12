@@ -77,7 +77,7 @@ export const Frame = (): JSX.Element => {
                   className="rounded-[40px] border border-solid 
                 shadow-[0_0_15px_#6cf0f2,0_0_30px_#6cf0f2] 
                 bg-[#6cf0f2] animate-pulse hover:scale-105 transition duration-300 px-8 py-4"
-                  onClick={() => window.location.href = '/auth/signup'}
+                  onClick={() => window.location.href = '/chatassistant'}
                 >
                   <div className="flex items-center space-x-3">
                     <span className="font-medium text-black text-lg md:text-xl lg:text-2xl leading-normal">

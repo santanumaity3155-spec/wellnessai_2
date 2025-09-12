@@ -9,6 +9,7 @@ const authRoutes = require('./routes/auth');
 const chatRoutes = require('./routes/chat');
 const emergencyRoutes = require('./routes/emergency');
 const hospitalRoutes = require('./routes/hospitals');
+const pharmacyRoutes = require('./routes/pharmacy');
 const userRoutes = require('./routes/users');
 
 const app = express();
@@ -30,6 +31,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/emergency', emergencyRoutes);
 app.use('/api/hospitals', hospitalRoutes);
+app.use('/api/pharmacies', pharmacyRoutes);
 app.use('/api/users', userRoutes);
 
 // Error handler

@@ -10,7 +10,7 @@ router.get('/', auth, hospitalController.getAllHospitals);
 router.get('/:id', auth, hospitalController.getHospitalById);
 
 // Get nearby hospitals
-router.get('/nearby', auth, hospitalController.getNearbyHospitals);
+router.get('/nearby', hospitalController.getNearbyHospitals);
 
 // Create new hospital
 router.post('/', auth, hospitalController.createHospital);

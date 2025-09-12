@@ -12,6 +12,7 @@ const chatRoutes = require('./src/routes/chat');
 const emergencyRoutes = require('./src/routes/emergency');
 const hospitalRoutes = require('./src/routes/hospital');
 const userRoutes = require('./src/routes/users');
+const pharmacyRoutes = require('./src/routes/pharmacy');
 const meditronRoutes = require('./src/routes/meditron');
 
 const app = express();
@@ -36,7 +37,13 @@ app.use('/api/chat', chatRoutes);
 app.use('/api/emergency', emergencyRoutes);
 app.use('/api/hospitals', hospitalRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/pharmacies', pharmacyRoutes);
 app.use('/api', meditronRoutes);
+
+// Handle 404 for unmatched routes
+app.use((req, res, next) => {
+  res.status(404).json({ success: false, message: 'API endpoint not found' });
+});
 
 // Error handling
 app.use(errorHandler);
