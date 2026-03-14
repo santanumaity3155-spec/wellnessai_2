@@ -64,7 +64,11 @@ export default function Navbar() {
           >
             Chat
           </Link>
-          
+          <Link href="/meditation">
+            <button className="px-4 py-2 bg-cyan-300 hover:bg-cyan-400 rounded-full transition text-black font-medium">
+              Meditation
+            </button>
+          </Link>
           {user ? (
             <div className="flex items-center gap-3">
               <span className="text-black font-medium">
@@ -137,7 +141,13 @@ export default function Navbar() {
             >
               About
             </Link>
-            
+            <Link
+              href="/meditation"
+              className="px-4 py-2 bg-cyan-300 hover:bg-cyan-400 rounded-full transition text-black font-medium"
+              onClick={toggleMobileMenu}
+            >
+              Meditation
+            </Link>
             {user ? (
               <div className="flex flex-col items-center gap-3">
                 <span className="text-black font-medium">
