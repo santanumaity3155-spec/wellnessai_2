@@ -9,7 +9,7 @@ const teamMembers = [
   { name: "Bipsa Saha",  image: "/bipasa.svg", linkedin: "https://www.linkedin.com/in/bipasa-saha-570000335/", github: "https://github.com/Bipasa777-lab" },
   { name: "Bikram Bera",  image: "/bikram.svg", linkedin: "http://www.linkedin.com/in/bikram-bera", github: "https://github.com/Rebikrrt399" },
   { name: "Animesh Sahoo", image: "/animesh.svg", linkedin: "https://www.linkedin.com/in/animesh-sahoo-b03151302/", github: "https://github.com/STROM6532" },
-  { name: "Not Available", role: "Designer", image: "/team/satyadiptee.png", linkedin: "https://linkedin.com/in/example", github: "https://github.com/example" },
+  { name: "Santanu Maity", role: "Designer", image: "/team/satyadiptee.png", linkedin: "https://www.linkedin.com/in/santanu-maity-8934b8372", github: "https://github.com/santanumaity3155-spec" },
 ];
 
 const revealOnce = { once: true, amount: 0.2 };

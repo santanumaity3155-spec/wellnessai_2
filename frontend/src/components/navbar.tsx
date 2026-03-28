@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X, LogOut, User } from "lucide-react";
+import { Menu, X, LogOut, ArrowRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { Button } from "./ui/button";
 
 export default function Navbar() {
-  const pathname = usePathname(); // To track current route
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user, logout } = useAuth();
+
+  const isDashboard = pathname?.startsWith("/dashboard") ?? false;
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -21,9 +22,6 @@ export default function Navbar() {
 
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
 
-  // Function to check if link is active
-  const isActive = (href: string) => pathname === href;
-
   return (
     <nav
       className={`w-full fixed top-0 left-0 z-50 transition-all duration-300 ${
@@ -31,160 +29,84 @@ export default function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
+        
         {/* Logo */}
-        <Link href="/" className="text-3xl font-extrabold text-black italic">
+        <Link href="/" className="text-3xl font-extrabold italic">
           caRebot
         </Link>
 
-        {/* Desktop Menu */}
+        {/* Desktop */}
         <div className="hidden md:flex items-center gap-6">
-          {user && (
-            <Link
-              href="/dashboard"
-              className={`text-black font-medium hover:text-gray-700 ${
-                isActive("/dashboard") ? "underline decoration-2 underline-offset-2" : ""
-              }`}
-            >
-              Dashboard
+          <Link href="/faq">FAQ</Link>
+          <Link href="/about">About</Link>
+
+          {isDashboard ? (
+            // ✅ SHOW DASHBOARD BUTTON
+            <Link href="/dashboard">
+              <button className="flex items-center gap-2 px-6 py-2 rounded-full border">
+                Dashboard <ArrowRight size={16} />
+              </button>
             </Link>
-          )}
-          <Link
-            href="/faq"
-            className={`text-black font-medium hover:text-gray-700 ${
-              isActive("/faq") ? "underline decoration-2 underline-offset-2" : ""
-            }`}
-          >
-            FAQ
-          </Link>
-          <Link
-            href="/chatassistant"
-            className={`text-black font-medium hover:text-gray-700 ${
-              isActive("/chatassistant") ? "underline decoration-2 underline-offset-2" : ""
-            }`}
-          >
-            Chat
-          </Link>
-          <Link href="/meditation">
-            <button className="px-4 py-2 bg-cyan-300 hover:bg-cyan-400 rounded-full transition text-black font-medium">
-              Meditation
+          ) : user ? (
+            // ✅ LOGOUT (if logged in)
+            <button
+              onClick={logout}
+              className="flex items-center gap-2 px-4 py-2 border rounded-md"
+            >
+              <LogOut size={16} /> Logout
             </button>
-          </Link>
-          {user ? (
-            <div className="flex items-center gap-3">
-              <span className="text-black font-medium">
-                Welcome, {user.fullName || user.email}
-              </span>
-              <Button
-                onClick={logout}
-                variant="outline"
-                size="sm"
-                className="flex items-center gap-2"
-              >
-                <LogOut className="h-4 w-4" />
-                Logout
-              </Button>
-            </div>
           ) : (
-            <>
-              <Link
-                href="/nearby-hospital"
-                className={`px-5 py-2 rounded-full font-medium text-black hover:bg-cyan-400 transition ${
-                  isActive("/nearby-hospital") ? "bg-cyan-400" : "bg-cyan-300"
-                }`}
-              >
-                Nearby Hospital
+            // ✅ AUTH BUTTONS
+            <div className="flex gap-4">
+              <Link href="/signin">
+                <button className="flex items-center gap-2 px-6 py-2 rounded-full border border-gray-500 hover:bg-gray-100 transition">
+                  Sign In <ArrowRight size={16} />
+                </button>
               </Link>
-              <Link
-                href="/nearby-pharmacy"
-                className={`px-5 py-2 rounded-full font-medium text-black hover:bg-cyan-400 transition ${
-                  isActive("/nearby-pharmacy") ? "bg-cyan-400" : "bg-cyan-300"
-                }`}
-              >
-                Nearby Pharmacy
+
+              <Link href="/signup">
+                <button className="flex items-center gap-2 px-6 py-2 rounded-full bg-gradient-to-r from-cyan-300 to-teal-300 shadow-md hover:scale-105 transition">
+                  Signup <ArrowRight size={18} />
+                </button>
               </Link>
-            </>
+            </div>
           )}
         </div>
 
-        {/* Mobile Hamburger */}
-        <div className="md:hidden flex items-center">
-          <button onClick={toggleMobileMenu} className="text-black">
+        {/* Mobile */}
+        <div className="md:hidden">
+          <button onClick={toggleMobileMenu}>
             {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden w-full bg-cyan-200 shadow-lg">
-          <div className="flex flex-col items-center py-4 space-y-4">
-            {user && (
-              <Link
-                href="/dashboard"
-                className="text-black font-medium text-lg hover:text-gray-700"
-                onClick={toggleMobileMenu}
-              >
-                Dashboard
+        <div className="md:hidden bg-cyan-200 py-4 flex flex-col items-center gap-4">
+          <Link href="/faq" onClick={toggleMobileMenu}>
+            FAQ
+          </Link>
+          <Link href="/about" onClick={toggleMobileMenu}>
+            About
+          </Link>
+
+          {isDashboard ? (
+            <Link href="/dashboard" onClick={toggleMobileMenu}>
+              Dashboard
+            </Link>
+          ) : user ? (
+            <button onClick={logout}>Logout</button>
+          ) : (
+            <>
+              <Link href="/signin" onClick={toggleMobileMenu}>
+                Sign In
               </Link>
-            )}
-            <Link
-              href="/faq"
-              className="text-black font-medium text-lg hover:text-gray-700"
-              onClick={toggleMobileMenu}
-            >
-              FAQ
-            </Link>
-            <Link
-              href="/about"
-              className="text-black font-medium text-lg hover:text-gray-700"
-              onClick={toggleMobileMenu}
-            >
-              About
-            </Link>
-            <Link
-              href="/meditation"
-              className="px-4 py-2 bg-cyan-300 hover:bg-cyan-400 rounded-full transition text-black font-medium"
-              onClick={toggleMobileMenu}
-            >
-              Meditation
-            </Link>
-            {user ? (
-              <div className="flex flex-col items-center gap-3">
-                <span className="text-black font-medium">
-                  Welcome, {user.fullName || user.email}
-                </span>
-                <Button
-                  onClick={() => {
-                    logout();
-                    toggleMobileMenu();
-                  }}
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center gap-2"
-                >
-                  <LogOut className="h-4 w-4" />
-                  Logout
-                </Button>
-              </div>
-            ) : (
-              <>
-                <Link
-                  href="/nearby-hospital"
-                  className="bg-cyan-300 px-6 py-2 rounded-full font-medium text-black hover:bg-cyan-400 transition"
-                  onClick={toggleMobileMenu}
-                >
-                  Nearby Hospital
-                </Link>
-                <Link
-                  href="/nearby-pharmacy"
-                  className="bg-cyan-300 px-6 py-2 rounded-full font-medium text-black hover:bg-cyan-400 transition"
-                  onClick={toggleMobileMenu}
-                >
-                  Nearby Pharmacy
-                </Link>
-              </>
-            )}
-          </div>
+              <Link href="/signup" onClick={toggleMobileMenu}>
+                Get Started Free
+              </Link>
+            </>
+          )}
         </div>
       )}
     </nav>

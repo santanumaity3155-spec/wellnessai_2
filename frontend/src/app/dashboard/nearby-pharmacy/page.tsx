@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 
+/* ✅ Distance function (correct) */
 const calculateDistance = (
   lat1: number,
   lon1: number,
@@ -12,29 +13,14 @@ const calculateDistance = (
   const dLon = ((lon2 - lon1) * Math.PI) / 180;
 
   const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.sin(dLat / 2) ** 2 +
     Math.cos((lat1 * Math.PI) / 180) *
       Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
+      Math.sin(dLon / 2) ** 2;
 
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return (R * c).toFixed(2);
+  return R * c; // return number (not string)
 };
-
-/* Dummy fallback pharmacies */
-const dummyPharmacies = [
-  {
-    _id: 1,
-    name: "Apollo Pharmacy",
-    location: { coordinates: [88.4322, 22.5645] },
-  },
-  {
-    _id: 2,
-    name: "Metro Pharma",
-    location: { coordinates: [88.4239, 22.5731] },
-  },
-];
 
 export default function NearbyPharmacyPage() {
   const [location, setLocation] = useState<{
@@ -46,16 +32,10 @@ export default function NearbyPharmacyPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  /* Detect user location */
+  /* ✅ Detect user location */
   const detectLocation = () => {
     setLoading(true);
     setError(null);
-
-    if (!navigator.geolocation) {
-      setError("Geolocation is not supported by your browser.");
-      setLoading(false);
-      return;
-    }
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -72,58 +52,70 @@ export default function NearbyPharmacyPage() {
     );
   };
 
-  /* Fetch nearby pharmacies from OpenStreetMap */
+  /* ✅ Fetch nearby pharmacies (FIXED) */
   const findNearbyPharmacies = async () => {
-  if (!location) {
-    setError("Please detect your location first.");
-    return;
-  }
-
-  setLoading(true);
-  setError(null);
-
-  try {
-    const lat = location.latitude;
-    const lng = location.longitude;
-
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=pharmacy&limit=10&viewbox=${lng-0.05},${lat+0.05},${lng+0.05},${lat-0.05}`;
-
-    const response = await fetch(url, {
-      headers: {
-        "User-Agent": "carebot-health-app",
-      },
-    });
-
-    const data = await response.json();
-
-    if (!data || data.length === 0) {
-      throw new Error("No pharmacies found");
+    if (!location) {
+      setError("Please detect your location first.");
+      return;
     }
 
-    const formatted = data.map((p: any) => ({
-      _id: p.place_id,
-      name: p.display_name.split(",")[0],
-      location: { coordinates: [parseFloat(p.lon), parseFloat(p.lat)] },
-      distance: calculateDistance(
-        lat,
-        lng,
-        parseFloat(p.lat),
-        parseFloat(p.lon)
-      ),
-    }));
+    setLoading(true);
+    setError(null);
 
-    setPharmacies(formatted);
+    try {
+      const lat = location.latitude;
+      const lng = location.longitude;
 
-  } catch (err) {
-    console.error(err);
-    setError("Unable to fetch pharmacies.");
+      // ✅ Better query (bounded + country)
+      const url = `https://nominatim.openstreetmap.org/search?format=json&q=pharmacy+near+${lat},${lng}&limit=15&countrycodes=in`;
 
-    // fallback dummy data
-    setPharmacies([]);
-  }
+      const response = await fetch(url, {
+        headers: {
+          "User-Agent": "carebot-health-app",
+        },
+      });
 
-  setLoading(false);
-};
+      const data = await response.json();
+
+      if (!data || data.length === 0) {
+        throw new Error("No pharmacies found");
+      }
+
+      /* ✅ Format + correct distance */
+      const formatted = data.map((p: any) => {
+        const pharmacyLat = parseFloat(p.lat);
+        const pharmacyLng = parseFloat(p.lon);
+
+        const distance = calculateDistance(
+          lat,
+          lng,
+          pharmacyLat,
+          pharmacyLng
+        );
+
+        return {
+          _id: p.place_id,
+          name: p.display_name.split(",")[0],
+          lat: pharmacyLat,
+          lng: pharmacyLng,
+          distance,
+        };
+      });
+
+      /* ✅ SORT by nearest */
+      const sorted = formatted
+        .sort((a: any, b: any) => a.distance - b.distance)
+        .slice(0, 8); // top 8 closest
+
+      setPharmacies(sorted);
+    } catch (err) {
+      console.error(err);
+      setError("Unable to fetch pharmacies.");
+      setPharmacies([]);
+    }
+
+    setLoading(false);
+  };
 
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col items-center py-10">
@@ -133,6 +125,7 @@ export default function NearbyPharmacyPage() {
 
       <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
 
+        {/* Detect Location */}
         <button
           onClick={detectLocation}
           disabled={loading}
@@ -141,16 +134,18 @@ export default function NearbyPharmacyPage() {
           {loading ? "Detecting Location..." : "Detect My Location"}
         </button>
 
+        {/* Error */}
         {error && (
           <p className="text-red-500 text-center mb-4">
             Error: {error}
           </p>
         )}
 
+        {/* Location + Search */}
         {location && (
           <div className="text-center mb-6">
             <p className="text-gray-700 mb-2">
-              Location Detected: Latitude {location.latitude.toFixed(4)}, Longitude{" "}
+              Location: {location.latitude.toFixed(4)},{" "}
               {location.longitude.toFixed(4)}
             </p>
 
@@ -164,6 +159,7 @@ export default function NearbyPharmacyPage() {
           </div>
         )}
 
+        {/* Results */}
         {pharmacies.length > 0 && (
           <div>
             <h2 className="text-2xl font-semibold mb-4">
@@ -180,13 +176,13 @@ export default function NearbyPharmacyPage() {
                 </h3>
 
                 <p className="text-gray-600">
-                  Distance: {pharmacy.distance} km
+                  Distance: {pharmacy.distance.toFixed(2)} km
                 </p>
 
                 <button
                   onClick={() =>
                     window.open(
-                      `https://www.google.com/maps/search/?api=1&query=${pharmacy.location.coordinates[1]},${pharmacy.location.coordinates[0]}`,
+                      `https://www.google.com/maps/search/?api=1&query=${pharmacy.lat},${pharmacy.lng}`,
                       "_blank"
                     )
                   }

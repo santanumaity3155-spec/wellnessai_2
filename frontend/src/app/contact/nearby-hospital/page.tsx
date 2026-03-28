@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 
+/* ✅ Distance function (fixed) */
 const calculateDistance = (
   lat1: number,
   lon1: number,
@@ -12,14 +13,13 @@ const calculateDistance = (
   const dLon = ((lon2 - lon1) * Math.PI) / 180;
 
   const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.sin(dLat / 2) ** 2 +
     Math.cos((lat1 * Math.PI) / 180) *
       Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
+      Math.sin(dLon / 2) ** 2;
 
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return (R * c).toFixed(2);
+  return R * c; // return number
 };
 
 export default function NearbyHospitalPage() {
@@ -32,50 +32,10 @@ export default function NearbyHospitalPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const dummyHospitals = [
-    {
-      _id: "1",
-      name: "Desun Hospital",
-      location: { coordinates: [88.4322, 22.5645] },
-      address: { street: "Andul Rd, Shankar Khamar", city: "Kolkata" },
-      contactNumber: "+91 90070 66666",
-      operatingHours: {
-        monday: { open: "00:00", close: "23:59" },
-        tuesday: { open: "00:00", close: "23:59" },
-        wednesday: { open: "00:00", close: "23:59" },
-        thursday: { open: "00:00", close: "23:59" },
-        friday: { open: "00:00", close: "23:59" },
-        saturday: { open: "00:00", close: "23:59" },
-        sunday: { open: "00:00", close: "23:59" },
-      },
-    },
-    {
-      _id: "2",
-      name: "Apollo Multispecialty Hospital",
-      location: { coordinates: [88.4239, 22.5731] },
-      address: { street: "58 Canal Circular Rd", city: "Kolkata" },
-      contactNumber: "+91 33 2320 3040",
-      operatingHours: {
-        monday: { open: "00:00", close: "23:59" },
-        tuesday: { open: "00:00", close: "23:59" },
-        wednesday: { open: "00:00", close: "23:59" },
-        thursday: { open: "00:00", close: "23:59" },
-        friday: { open: "00:00", close: "23:59" },
-        saturday: { open: "00:00", close: "23:59" },
-        sunday: { open: "00:00", close: "23:59" },
-      },
-    },
-  ];
-
+  /* ✅ Detect location */
   const detectLocation = () => {
     setLoading(true);
     setError(null);
-
-    if (!navigator.geolocation) {
-      setError("Geolocation not supported");
-      setLoading(false);
-      return;
-    }
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -92,6 +52,7 @@ export default function NearbyHospitalPage() {
     );
   };
 
+  /* ✅ FIXED hospital fetch */
   const findNearbyHospitals = async () => {
     if (!location) {
       setError("Please detect location first");
@@ -102,70 +63,66 @@ export default function NearbyHospitalPage() {
     setError(null);
 
     try {
-      // Using OpenStreetMap API (no backend required)
-      const url = `https://overpass-api.de/api/interpreter?data=[out:json];node["amenity"="hospital"](around:5000,${location.latitude},${location.longitude});out;`;
+      const lat = location.latitude;
+      const lng = location.longitude;
 
-      const response = await fetch(url);
+      const query = `
+        [out:json];
+        node
+          ["amenity"="hospital"]
+          (around:5000,${lat},${lng});
+        out;
+      `;
 
-      if (!response.ok) {
-        throw new Error("Failed to fetch hospitals");
-      }
+      const response = await fetch(
+        "https://overpass-api.de/api/interpreter",
+        {
+          method: "POST",
+          body: query,
+        }
+      );
 
       const data = await response.json();
 
-      if (data.elements.length === 0) {
+      if (!data.elements || data.elements.length === 0) {
         throw new Error("No hospitals found");
       }
 
-      const formatted = data.elements.map((h: any) => ({
-        _id: h.id,
-        name: h.tags?.name || "Unnamed Hospital",
-        location: { coordinates: [h.lon, h.lat] },
-        address: {
-          street: h.tags?.["addr:street"] || "Unknown Street",
-          city: h.tags?.["addr:city"] || "Unknown City",
-        },
-        contactNumber: h.tags?.phone || "Not available",
-        operatingHours: null,
-        distance: calculateDistance(
-          location.latitude,
-          location.longitude,
+      const formatted = data.elements.map((h: any) => {
+        const distance = calculateDistance(
+          lat,
+          lng,
           h.lat,
           h.lon
-        ),
-      }));
+        );
 
-      setHospitals(formatted);
+        return {
+          _id: h.id,
+          name: h.tags?.name || "Hospital",
+          lat: h.lat,
+          lng: h.lon,
+          address: {
+            street: h.tags?.["addr:street"] || "Unknown Street",
+            city: h.tags?.["addr:city"] || "Unknown City",
+          },
+          contactNumber: h.tags?.phone || "Not available",
+          distance,
+        };
+      });
+
+      /* ✅ Sort nearest */
+      const sorted = formatted
+        .sort((a: any, b: any) => a.distance - b.distance)
+        .slice(0, 10);
+
+      setHospitals(sorted);
     } catch (err) {
       console.error(err);
-
-      const fallback = dummyHospitals.map((h) => ({
-        ...h,
-        distance: calculateDistance(
-          location.latitude,
-          location.longitude,
-          h.location.coordinates[1],
-          h.location.coordinates[0]
-        ),
-      }));
-
-      setHospitals(fallback);
-      setError("Using sample hospitals (API unavailable)");
+      setError("Unable to fetch hospitals.");
+      setHospitals([]);
     }
 
     setLoading(false);
-  };
-
-  const getOperatingHours = (hours: any) => {
-    if (!hours) return "24 Hours";
-
-    const today = new Date()
-      .toLocaleString("en-us", { weekday: "long" })
-      .toLowerCase();
-
-    return hours[today]
-      ? `${hours[today].open} - ${hours[today].close}`
-      : "Closed";
   };
 
   return (
@@ -175,6 +132,8 @@ export default function NearbyHospitalPage() {
       </h1>
 
       <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
+
+        {/* Detect Location */}
         <button
           onClick={detectLocation}
           disabled={loading}
@@ -183,12 +142,14 @@ export default function NearbyHospitalPage() {
           {loading ? "Detecting..." : "Detect My Location"}
         </button>
 
+        {/* Error */}
         {error && (
           <p className="text-red-500 text-center mb-4">
             Error: {error}
           </p>
         )}
 
+        {/* Location + Search */}
         {location && (
           <div className="text-center mb-6">
             <p className="text-gray-700 mb-2">
@@ -198,13 +159,15 @@ export default function NearbyHospitalPage() {
 
             <button
               onClick={findNearbyHospitals}
+              disabled={loading}
               className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg"
             >
-              Find Nearby Hospitals
+              {loading ? "Finding..." : "Find Nearby Hospitals"}
             </button>
           </div>
         )}
 
+        {/* Results */}
         {hospitals.length > 0 && (
           <div>
             <h2 className="text-2xl font-semibold mb-4">
@@ -214,7 +177,7 @@ export default function NearbyHospitalPage() {
             {hospitals.map((hospital) => (
               <div
                 key={hospital._id}
-                className="bg-gray-50 p-4 rounded mb-3"
+                className="bg-gray-50 p-4 rounded mb-3 shadow-sm"
               >
                 <h3 className="text-lg font-bold text-blue-700">
                   {hospital.name}
@@ -227,13 +190,14 @@ export default function NearbyHospitalPage() {
                 <p>Phone: {hospital.contactNumber}</p>
 
                 <p>
-                  Distance: {hospital.distance} km
+                  Distance: {hospital.distance.toFixed(2)} km
                 </p>
 
                 <button
                   onClick={() =>
                     window.open(
-                      `https://www.google.com/maps/search/?api=1&query=${hospital.location.coordinates[1]},${hospital.location.coordinates[0]}`
+                      `https://www.google.com/maps/search/?api=1&query=${hospital.lat},${hospital.lng}`,
+                      "_blank"
                     )
                   }
                   className="mt-2 bg-blue-500 text-white px-3 py-1 rounded"
